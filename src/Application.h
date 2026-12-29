@@ -19,6 +19,7 @@ private:
     IntegrationMethod method = IntegrationMethod::Verlet;
     PhysicsEngine engine;
     bool paused = false;
+    bool continuous = true;
     float accumulator = 0;
     unsigned ticks = 0, lastSample = 0;
     std::optional<size_t> selected;

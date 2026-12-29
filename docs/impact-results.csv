@@ -1,0 +1,13 @@
+mode,family,cases,missed_impulses,still_closing_pairs,false_impulses,wrong_contact_count,wrong_final_state,max_position_error_px,max_velocity_error_px_s
+discrete,head_on,1152,405,405,0,405,903,793.60004,98304
+discrete,oblique,1152,513,825,0,513,1152,476.16002,58982.4
+discrete,grazing,1152,675,951,0,675,1152,143.10821,17726.951
+discrete,static,384,171,275,0,171,384,595.20002,73728
+discrete,near_miss,128,0,0,0,0,0,2.030341e-05,0
+discrete,multi_wall,128,0,0,0,128,128,111.77209,92160
+continuous,head_on,1152,0,0,0,0,0,8.4942621e-05,0
+continuous,oblique,1152,0,0,0,0,0,5.8059658e-05,0.00234375
+continuous,grazing,1152,0,0,0,0,0,4.6608634e-05,0.0017838612
+continuous,static,384,0,0,0,0,0,5.9254419e-05,0.0026203922
+continuous,near_miss,128,0,0,0,0,0,2.030341e-05,0
+continuous,multi_wall,128,0,0,0,0,0,1.0587503e-05,0

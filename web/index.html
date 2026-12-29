@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f7f5">
+  <title>Collision lab · Vectorverse</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23224ff1' d='M0 5h8l9 18-4 8zM22 5h8L19 27l-4-8z'/%3E%3Ccircle cx='15' cy='6' r='4' fill='%23f25524'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10A8.5 8.5 0 1 1 5 17"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M5 5v14"/><path d="M19 5v14L9 12z" fill="currentColor"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke-width="5"/></symbol>
+  </svg>
+
+  <header>
+    <div class="wrap masthead">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32">
+          <path fill="currentColor" d="M0 5h8l9 18-4 8zM22 5h8L19 27l-4-8z"/>
+          <circle cx="15" cy="6" r="4" fill="#f25524"/>
+        </svg>
+        Vectorverse
+      </div>
+      <nav aria-label="Run actions">
+        <button id="share" disabled aria-label="Copy link to this run" title="Copy link to this run">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-4-3 2-2a5 5 0 0 1 7 7l-2 2m-5 5-2 2a5 5 0 0 1-7-7l2-2"/></svg>
+          <span>Share<span class="wide"> run</span></span>
+        </button>
+        <button id="export" disabled aria-label="Export both runs as CSV" title="Export both runs as CSV">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          <span><span class="wide">Export </span>CSV</span>
+        </button>
+        <a href="https://github.com/Taz33m/vectorverse" title="Source on GitHub" aria-label="Source on GitHub">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor">
+            <path d="M12 .5A11.8 11.8 0 0 0 8.3 23.4c.6.1.8-.2.8-.5v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.1.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.4 1a2.5 2.5 0 0 1 .8-1.6c-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.4 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .4.2.7.8.6A11.8 11.8 0 0 0 12 .5Z"/>
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">Collision lab</h1>
+        <p id="finding" aria-live="polite">Loading simulation…</p>
+      </div>
+      <label class="scenario">
+        <span>Scenario</span>
+        <span class="picker">
+          <select id="preset" disabled>
+            <option value="head">Fast head-on</option>
+            <option value="fine">Small time steps</option>
+            <option value="heavy">Heavier disk B</option>
+            <option value="glance">Glancing blow</option>
+            <option value="miss">Near miss</option>
+            <option value="inelastic">Inelastic collision</option>
+            <option value="custom" disabled>Custom</option>
+          </select>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron"/></svg>
+        </span>
+      </label>
+    </section>
+    <noscript>Enable JavaScript to run the two simulations.</noscript>
+    <div class="instrument" id="lab" hidden>
+      <section class="bench" aria-label="Collision comparison">
+        <article class="lane" id="discrete">
+          <div class="readings">
+            <h2>Discrete</h2>
+            <span class="outcome"></span>
+            <dl>
+              <div><dt>Energy</dt><dd class="energy"></dd></div>
+              <div><dt>Momentum<span class="sr-only"> along x</span></dt><dd class="momentum"></dd></div>
+            </dl>
+          </div>
+          <svg class="plot" role="img"></svg>
+        </article>
+        <article class="lane" id="continuous">
+          <div class="readings">
+            <h2>Continuous</h2>
+            <span class="outcome"></span>
+            <dl>
+              <div><dt>Energy</dt><dd class="energy"></dd></div>
+              <div><dt>Momentum<span class="sr-only"> along x</span></dt><dd class="momentum"></dd></div>
+            </dl>
+          </div>
+          <svg class="plot" role="img"></svg>
+        </article>
+        <div class="transport">
+          <div class="scrubber">
+            <div id="marks" aria-hidden="true"></div>
+            <input id="timeline" type="range" aria-label="Simulation time" min="0" step="any">
+          </div>
+          <div class="playback">
+            <div class="clock"><output id="time" aria-live="off" for="timeline"></output> <span id="end"></span></div>
+            <div class="buttons">
+              <button id="previous" title="Previous step (←)" aria-label="Previous step"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#back"/></svg></button>
+              <button id="play" aria-label="Play" title="Play (Space)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#go"/></svg></button>
+              <button id="next" title="Next step (→)" aria-label="Next step"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#back"/></svg></button>
+            </div>
+            <div class="rate">
+              <button id="rewind" aria-label="Return to start" title="Return to start (Home)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#restart"/></svg></button>
+              <span class="picker">
+                <select id="rate" aria-label="Playback speed" title="Playback speed">
+                  <option value=".01">0.01×</option>
+                  <option value=".025">0.025×</option>
+                  <option value=".05" selected>0.05×</option>
+                  <option value=".1">0.1×</option>
+                  <option value=".25">0.25×</option>
+                  <option value="1">1×</option>
+                </select>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#chevron"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside aria-labelledby="settings">
+        <div class="panel-title">
+          <h2 id="settings">Parameters</h2>
+          <button id="reset" title="Restore fast head-on scenario">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#restart"/></svg> Reset
+          </button>
+        </div>
+        <fieldset id="hz">
+          <legend>Steps per second</legend>
+          <div class="steps">
+            <label><input type="radio" name="hz" value="15"><span>15</span></label>
+            <label><input type="radio" name="hz" value="30"><span>30</span></label>
+            <label><input type="radio" name="hz" value="60"><span>60</span></label>
+            <label><input type="radio" name="hz" value="120"><span>120</span></label>
+            <label><input type="radio" name="hz" value="240"><span>240</span></label>
+          </div>
+          <p id="interval"></p>
+        </fieldset>
+        <div class="slider">
+          <div><label for="speed">Speed of each disk</label><output for="speed"></output></div>
+          <input id="speed" type="range" min="6" max="48" step="1">
+          <div class="limits"><span>6 m/s</span><span>48 m/s</span></div>
+        </div>
+        <div class="slider">
+          <div><label for="mass">Mass of B</label><output for="mass"></output></div>
+          <input id="mass" type="range" min=".25" max="4" step=".25">
+          <div class="limits"><span>0.25 kg</span><span>4 kg</span></div>
+        </div>
+        <div class="slider">
+          <div><label for="offset">Vertical offset</label><output for="offset"></output></div>
+          <input id="offset" type="range" min="0" max=".6" step=".01">
+          <div class="limits"><span>0 m</span><span>0.6 m</span></div>
+        </div>
+        <div class="slider">
+          <div><label for="restitution">Restitution</label><output for="restitution"></output></div>
+          <input id="restitution" type="range" min="0" max="1" step=".05">
+          <div class="limits"><span>0 · Inelastic</span><span>1 · Elastic</span></div>
+        </div>
+      </aside>
+    </div>
+    <footer id="notes" hidden>
+      <span>Disk A has a mass of 1 kg. Both disks have a radius of 0.2 m.</span>
+      <span class="shortcuts"><kbd>Space</kbd> Play / pause <kbd>←</kbd><kbd>→</kbd> Step</span>
+    </footer>
+    <div id="notice" role="status"></div>
+    <dialog id="copy-dialog">
+      <form method="dialog">
+        <label for="link-text">Copy this link to share the run</label>
+        <input id="link-text" type="text" readonly>
+        <button>Close</button>
+      </form>
+    </dialog>
+  </main>
+  <script type="module" src="./lab.js"></script>
+</body>
+</html>

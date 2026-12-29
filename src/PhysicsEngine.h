@@ -1,16 +1,29 @@
 #pragma once
 #include "PhysicsObject.h"
+#include <cstddef>
 #include <vector>
 #include <memory>
 
 namespace Physica {
+
+struct Contact {
+    static constexpr size_t wall = static_cast<size_t>(-1);
+    float time; // Seconds from the start of this update.
+    size_t a, b; // Zero-based body indices, or wall for b.
+    Vector2D positionA, positionB; // Centres at impact, or the point on the wall for B.
+};
 
 class PhysicsEngine {
 public:
     PhysicsEngine();
     
     // Simulation control
-    void update(float dt);
+    void update(float dt); // Unbounded world
+    void update(float dt, float width, float height);
+    const std::vector<Contact>& getContacts() const { return contacts; }
+    // Continuous drift stops at the last resolved contact if another is needed.
+    static constexpr size_t maxImpacts = 64;
+    bool eventLimitReached = false;
     void reset();
     PhysicsEngine snapshot() const;
     
@@ -46,21 +59,17 @@ public:
     bool gravityEnabled = true;
     bool collisionsEnabled = true;
     bool boundaryEnabled = true;
+    bool continuous = true;
     float airResistanceCoefficient = 0.01f;
     
 private:
     std::vector<std::shared_ptr<PhysicsObject>> objects;
+    std::vector<Contact> contacts;
     Vector2D gravity;
     IntegrationMethod integrationMethod;
-    
-    // Integration methods
-    void integrateEuler(PhysicsObject& obj, float dt);
-    void integrateSemiImplicitEuler(PhysicsObject& obj, float dt);
-    void integrateVerlet(PhysicsObject& obj, float dt);
-    
-    // Collision helpers
-    bool checkCircleCircleCollision(const PhysicsObject& a, const PhysicsObject& b);
-    void resolveCircleCircleCollision(PhysicsObject& a, PhysicsObject& b);
+
+    void drift(float dt, float width, float height);
+    void move(double dt, bool toImpact = false);
 };
 
 } // namespace Physica

@@ -50,8 +50,7 @@ PhysicsEngine experiment(Scene scene, IntegrationMethod method) {
 }
 
 void advance(PhysicsEngine& engine) {
-    engine.update(step);
-    engine.handleBoundaryCollisions(width, height);
+    engine.update(step, width, height);
 }
 
 std::vector<Vector2D> predict(const PhysicsEngine& engine, size_t selected, Vector2D velocity) {

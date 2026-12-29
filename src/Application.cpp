@@ -46,7 +46,7 @@ void Application::run(sf::RenderWindow& window) {
         }
         if (!paused && !selected) {
             accumulator += dt;
-            while (accumulator >= step) {
+            while (accumulator >= step && !paused) {
                 tick();
                 accumulator -= step;
             }
@@ -67,6 +67,7 @@ void Application::reset(Scene next) {
     cancel();
     scene = next;
     engine = experiment(scene, method);
+    engine.continuous = continuous;
     accumulator = 0;
     ticks = 0;
     history.clear();
@@ -76,6 +77,7 @@ void Application::reset(Scene next) {
 
 void Application::tick() {
     advance(engine);
+    if (engine.eventLimitReached) paused = true;
     ++ticks;
     record();
 }
@@ -102,6 +104,7 @@ void Application::key(sf::Keyboard::Key code) {
     case K::Num3: reset(Scene::Collision); break;
     case K::Num4: reset(Scene::Spring); break;
     case K::R: reset(scene); break;
+    case K::D: continuous = !continuous; reset(scene); break;
     case K::Space: paused = !paused; break;
     case K::S: if (paused && !selected) tick(); break;
     case K::C:
@@ -221,7 +224,7 @@ void Application::render() {
     const char* solver[] = {"Forward Euler", "Semi-implicit Euler", "Velocity Verlet"};
     label(988, 26, "V E C T O R V E R S E", 14, mint);
     label(988, 59, titles[static_cast<int>(scene)], 28, white);
-    label(988, 106, selected ? "AIMING" : paused ? "PAUSED" : "RUNNING", 14, orange);
+    label(988, 106, engine.eventLimitReached ? "IMPACT LIMIT" : selected ? "AIMING" : paused ? "PAUSED" : "RUNNING", 14, orange);
     label(1160, 100, number(ticks * step) + " s", 21, white);
     label(988, 141, solver[static_cast<int>(method)], 16, muted);
     label(988, 168, engine.gravityEnabled ? "Gravity on" : "Gravity off", 16, muted);
@@ -252,7 +255,8 @@ void Application::render() {
     label(988, 547, "1-4   Scenes       I   Solver", 16, white);
     label(988, 575, "Space   Pause    S   Step", 16, white);
     label(988, 603, "G   Gravity          R   Reset", 16, white);
-    label(988, 651, "Click to add a ball", 15, muted);
+    label(988, 630, continuous ? "D   Contacts: continuous" : "D   Contacts: discrete", 15, mint);
+    label(988, 655, "Click to add a ball", 15, muted);
     label(988, 676, "Right-drag a ball to launch", 15, muted);
 }
 } // namespace Physica
