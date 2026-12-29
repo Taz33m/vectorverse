@@ -1,20 +1,24 @@
 #include "Application.h"
 #include <iostream>
-#include <cstdlib>
-#include <ctime>
 
-int main() {
+int main(int argc, char** argv) {
     try {
-        // Seed random number generator
-        srand(static_cast<unsigned>(time(nullptr)));
-        
-        Physica::Application app;
-        app.run();
-        
-        return 0;
-    }
-    catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << std::endl;
+        if (argc == 3 && std::string_view(argv[1]) == "--snapshot") {
+            sf::RenderTexture texture({1280,720});
+            Physica::Application app(texture);
+            app.snapshot();
+            texture.display();
+            return texture.getTexture().copyToImage().saveToFile(argv[2]) ? 0 : 1;
+        }
+        if (argc != 1) {
+            std::cerr << "Usage: vectorverse [--snapshot file.png]\n";
+            return 2;
+        }
+        sf::RenderWindow window(sf::VideoMode({1280,720}), "Vectorverse", sf::Style::Titlebar | sf::Style::Close);
+        Physica::Application app(window);
+        app.run(window);
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
         return 1;
     }
 }

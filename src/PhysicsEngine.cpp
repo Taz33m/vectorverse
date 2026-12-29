@@ -1,6 +1,7 @@
 #include "PhysicsEngine.h"
 #include <cmath>
 #include <algorithm>
+#include <stdexcept>
 
 namespace Physica {
 
@@ -10,6 +11,7 @@ PhysicsEngine::PhysicsEngine()
 }
 
 void PhysicsEngine::update(float dt) {
+    if (dt <= 0) return;
     // Apply forces
     if (gravityEnabled) {
         applyGravity();
@@ -21,7 +23,7 @@ void PhysicsEngine::update(float dt) {
     // Integrate physics
     for (auto& obj : objects) {
         if (!obj->isStatic) {
-            // Calculate acceleration from forces
+            obj->addForce((obj->anchor - obj->position) * obj->springConstant);
             obj->acceleration = obj->forceAccumulator * obj->getInverseMass();
             
             // Integrate based on selected method
@@ -47,11 +49,22 @@ void PhysicsEngine::update(float dt) {
     }
 }
 
+PhysicsEngine PhysicsEngine::snapshot() const {
+    PhysicsEngine copy = *this;
+    for (auto& obj : copy.objects) {
+        obj = std::make_shared<PhysicsObject>(*obj);
+    }
+    return copy;
+}
+
 void PhysicsEngine::reset() {
     objects.clear();
 }
 
 void PhysicsEngine::addObject(std::shared_ptr<PhysicsObject> object) {
+    if (!object || (!object->isStatic && (!(object->mass > 0) || !std::isfinite(object->mass)))) {
+        throw std::invalid_argument("Moving objects require a finite, positive mass");
+    }
     objects.push_back(object);
 }
 
@@ -96,8 +109,8 @@ void PhysicsEngine::applyAirResistance(float coefficient) {
 }
 
 void PhysicsEngine::integrateEuler(PhysicsObject& obj, float dt) {
-    obj.velocity += obj.acceleration * dt;
     obj.position += obj.velocity * dt;
+    obj.velocity += obj.acceleration * dt;
 }
 
 void PhysicsEngine::integrateSemiImplicitEuler(PhysicsObject& obj, float dt) {
@@ -106,10 +119,13 @@ void PhysicsEngine::integrateSemiImplicitEuler(PhysicsObject& obj, float dt) {
 }
 
 void PhysicsEngine::integrateVerlet(PhysicsObject& obj, float dt) {
-    Vector2D newPosition = obj.position * 2.0f - obj.previousPosition + obj.acceleration * (dt * dt);
-    obj.previousPosition = obj.position;
-    obj.velocity = (newPosition - obj.position) / dt;
-    obj.position = newPosition;
+    // Velocity Verlet. Re-evaluate the spring at the new position.
+    // Drag and external forces are held constant for this short step.
+    obj.velocity += obj.acceleration * (0.5f * dt);
+    Vector2D displacement = obj.velocity * dt;
+    obj.position += displacement;
+    obj.acceleration -= displacement * (obj.springConstant * obj.getInverseMass());
+    obj.velocity += obj.acceleration * (0.5f * dt);
 }
 
 void PhysicsEngine::handleCollisions() {
@@ -136,22 +152,22 @@ void PhysicsEngine::handleBoundaryCollisions(float width, float height) {
             // Left boundary
             if (obj->position.x - obj->radius < 0) {
                 obj->position.x = obj->radius;
-                obj->velocity.x *= -obj->restitution;
+                if (obj->velocity.x < 0) obj->velocity.x *= -obj->restitution;
             }
             // Right boundary
             if (obj->position.x + obj->radius > width) {
                 obj->position.x = width - obj->radius;
-                obj->velocity.x *= -obj->restitution;
+                if (obj->velocity.x > 0) obj->velocity.x *= -obj->restitution;
             }
             // Top boundary
             if (obj->position.y - obj->radius < 0) {
                 obj->position.y = obj->radius;
-                obj->velocity.y *= -obj->restitution;
+                if (obj->velocity.y < 0) obj->velocity.y *= -obj->restitution;
             }
             // Bottom boundary
             if (obj->position.y + obj->radius > height) {
                 obj->position.y = height - obj->radius;
-                obj->velocity.y *= -obj->restitution;
+                if (obj->velocity.y > 0) obj->velocity.y *= -obj->restitution;
                 
                 // Apply resting friction
                 if (std::abs(obj->velocity.y) < 10.0f) {
@@ -168,13 +184,15 @@ bool PhysicsEngine::checkCircleCircleCollision(const PhysicsObject& a, const Phy
 }
 
 void PhysicsEngine::resolveCircleCircleCollision(PhysicsObject& a, PhysicsObject& b) {
+    if (a.isStatic && b.isStatic) return;
     Vector2D normal = (b.position - a.position).normalized();
+    if (normal.magnitudeSquared() == 0) normal = Vector2D(1, 0);
     
     // Separate objects
     float overlap = (a.radius + b.radius) - Vector2D::distance(a.position, b.position);
     if (overlap > 0) {
         float totalInvMass = a.getInverseMass() + b.getInverseMass();
-        if (totalInvMass > 0.0001f) {
+        if (totalInvMass > 0) {
             Vector2D separation = normal * (overlap / totalInvMass);
             if (!a.isStatic) a.position -= separation * a.getInverseMass();
             if (!b.isStatic) b.position += separation * b.getInverseMass();
@@ -211,9 +229,9 @@ float PhysicsEngine::getTotalKineticEnergy() const {
 
 float PhysicsEngine::getTotalPotentialEnergy() const {
     float total = 0.0f;
-    float g = gravity.magnitude();
+    Vector2D g = gravityEnabled ? gravity : Vector2D{};
     for (const auto& obj : objects) {
-        total += obj->getPotentialEnergy(g);
+        total += obj->getPotentialEnergy(g, energyReference);
     }
     return total;
 }

@@ -1,115 +1,64 @@
-# 🧩 Vectorverse - An Educational Physics Sandbox
+# Vectorverse
 
-![Vectorverse Logo](vectorverse.png)
+Launch a projectile, collide two masses, or watch a spring exchange kinetic and potential energy. The desktop sandbox and CSV recorder share the same C++17 simulation, so you can check the motion you see against a calculation.
 
-An interactive, visual C++ application designed to help students learn fundamental physics concepts through real-time simulation and experimentation. Can also be used to learn intermediate C++.
+![Projectile at 1.75 s, with a trail spaced every tenth of a second and total energy of 60.38 joules](experiment.png)
 
-## 🎯 Overview
+## Try a conservation experiment
 
-VectorVerse is an educational physics simulation engine that allows users to:
-- Observe and manipulate physical systems interactively
-- Visualize forces, velocities, and energy in real-time
-- Compare different numerical integration methods
-- Experiment with Newton's laws, collisions, and energy conservation
+A 1 kg mass starts 3 m from equilibrium on a 9 N/m spring. Its initial energy is **40.50 J**. What happens after five seconds without damping?
 
-## ✨ Features
+You only need CMake 3.20+ and a C++17 compiler to repeat the experiment.
 
-### Core Simulation
-- **2D Physics Engine**: Real-time simulation with adjustable speed
-- **Multiple Bodies**: Support for circles with mass, velocity, and forces
-- **Force Models**: 
-  - Gravity (toggleable)
-  - Friction and air resistance
-  - Custom user-defined forces
-
-### Physics Capabilities
-- **Newtonian Motion**: F = ma
-- **Integration Methods**: Euler, Semi-Implicit Euler, Verlet
-- **Collision Response**: Elastic and inelastic collisions
-- **Energy Tracking**: Real-time kinetic, potential, and total energy graphs
-
-### Visualization
-- Real-time display of force and velocity vectors
-- Object trajectories and trails
-- Energy graphs over time
-- Adjustable visual settings
-
-### Educational Modules
-1. **Sandbox Mode**: Free experimentation
-2. **Projectile Motion**: Parabolic trajectory visualization
-3. **Elastic Collisions**: Momentum conservation demonstration
-4. **Harmonic Motion**: Oscillation and energy exchange
-5. **Inclined Plane**: Friction and normal forces
-
-## 🎮 Controls
-
-### Keyboard
-- **SPACE**: Pause/Resume simulation
-- **S**: Step through simulation (when paused)
-- **R**: Reset current module
-- **C**: Clear all objects
-- **G**: Toggle gravity
-- **V**: Toggle velocity vectors
-- **1-3**: Load different educational modules
-  - **1**: Sandbox
-  - **2**: Projectile Motion
-  - **3**: Elastic Collisions
-
-### Mouse
-- **Left Click**: Select and drag objects (or create new objects)
-- **Drag**: Move objects and impart velocity
-
-### Prerequisites to Build
-
-#### macOS
-```bash
-# Install Homebrew (if not already installed)
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-# Install dependencies
-brew install sfml cmake
+```sh
+cmake -S . -B build -DVECTORVERSE_GUI=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+for method in euler semi verlet; do
+  ./build/bin/trace spring "$method" > "build/$method.csv"
+  tail -1 "build/$method.csv"
+done
 ```
 
-#### Linux (Ubuntu/Debian)
-```bash
-sudo apt update
-sudo apt install cmake g++ libsfml-dev
+| Integrator | Total energy at 5 s | Change from start |
+|---|---:|---:|
+| Forward Euler | 58.920 J | +18.420 J |
+| Semi-implicit Euler | 41.006 J | +0.506 J |
+| Velocity Verlet | 40.497 J | −0.003 J |
+
+Measured at 120 steps per second on macOS with Apple Clang. The growing energy in forward Euler is a numerical artifact. In the app, press **4** to watch the spring, then **I** to restart it with a different integrator.
+
+## Open the sandbox
+
+The desktop target requires [SFML 3](https://www.sfml-dev.org/) with graphics support. On macOS, install dependencies with `brew install cmake sfml`. See the [installation notes](INSTALL.md) and [build guide](BUILD_AND_RUN.md) for other platforms.
+
+```sh
+./setup.sh
+./build/bin/vectorverse
 ```
 
-#### Windows
-1. Install [CMake](https://cmake.org/download/)
-2. Install [SFML](https://www.sfml-dev.org/download.php)
-3. Set up environment variables for SFML
+| Key | Experiment | What to look for |
+|---|---|---|
+| **1** | Sandbox | Different masses slow under linear damping and quadratic drag. |
+| **2** | Projectile | The dots are closest at the apex. Horizontal speed stays constant before the first impact. |
+| **3** | Elastic collision | The 1 kg and 2 kg masses reverse direction with zero net momentum and 3 J total energy. |
+| **4** | Spring | Speed peaks as the mass crosses its anchor. |
 
-### Build Instructions
+Click to add a ball. **Right-drag** one to preview the next 2.5 seconds, including collisions. Release to launch in the opposite direction. **Space** pauses, **S** advances a single step, and **R** restores the experiment. See the [control and formula sheet](QUICK_REFERENCE.md).
 
-```bash
-# Navigate to project directory
-cd vectorverse
+## Record a run
 
-# Create build directory
-mkdir build && cd build
-
-# Configure with CMake
-cmake ..
-
-# Build
-cmake --build .
-
-# Run
-./bin/vectorverse
+```sh
+./build/bin/trace projectile verlet > build/flight.csv
+./build/bin/trace collision semi > build/collision.csv
 ```
+
+Choose `sandbox`, `projectile`, `collision` or `spring`, followed by `euler`, `semi` or `verlet`. With no arguments the recorder uses projectile motion and velocity Verlet. It writes 601 snapshots from 0 to 5 s, one row per body per snapshot. Coordinates use metres from the **bottom left** with positive y upward. The last three columns are **whole-system joules** repeated on each body row. Use one row per time when plotting energy.
+
+## Scope
+
+Circle contacts use discrete overlap correction and normal impulses. Very fast objects can pass through each other between steps. Velocity Verlet re-evaluates the spring force and holds drag constant within a step. Only the sandbox starts with drag. The spring is an ideal zero-rest-length spring. The trail follows the first body.
 
 ## License
 
 This project is educational software. Feel free to use, modify, and distribute for educational purposes.
-
-## Acknowledgments
-
-- **SFML**: Graphics and window management
-- Built for undergraduate physics and computational physics courses
-- Inspired by classical physics education needs
-
----
-
-**Made with ❤️ for physics students and educators**

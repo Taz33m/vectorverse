@@ -9,7 +9,7 @@ namespace Physica {
 
 class Renderer {
 public:
-    Renderer(sf::RenderWindow& window);
+    Renderer(sf::RenderTarget& window);
     
     void render(const std::vector<std::shared_ptr<PhysicsObject>>& objects);
     void renderObject(const PhysicsObject& obj);
@@ -24,12 +24,15 @@ public:
     bool showGrid = false;
     float vectorScale = 0.1f;
     
+    sf::RenderTarget& target() { return window; }
+    const sf::Font* typeface() const { return fontLoaded ? &font : nullptr; }
+    void drawArrow(const Vector2D& start, const Vector2D& end, const sf::Color& color);
 private:
-    sf::RenderWindow& window;
+    sf::RenderTarget& window;
     sf::Font font;
     bool fontLoaded;
     
-    void drawArrow(const Vector2D& start, const Vector2D& end, const sf::Color& color);
+
     void drawCircle(const Vector2D& position, float radius, const sf::Color& color);
     void drawBox(const Vector2D& position, float width, float height, const sf::Color& color);
 };

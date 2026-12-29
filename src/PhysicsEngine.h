@@ -12,6 +12,7 @@ public:
     // Simulation control
     void update(float dt);
     void reset();
+    PhysicsEngine snapshot() const;
     
     // Object management
     void addObject(std::shared_ptr<PhysicsObject> object);
@@ -34,6 +35,8 @@ public:
     void handleCollisions();
     void handleBoundaryCollisions(float width, float height);
     
+    // Gravitational zero is the bottom-left of the world.
+    Vector2D energyReference{0, 720};
     // Energy tracking
     float getTotalKineticEnergy() const;
     float getTotalPotentialEnergy() const;

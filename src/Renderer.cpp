@@ -1,18 +1,23 @@
 #include "Renderer.h"
 #include <cmath>
-#include <sstream>
+#include <filesystem>
 #include <iomanip>
 #include <cstdint>
 
 namespace Physica {
 
-Renderer::Renderer(sf::RenderWindow& window)
+Renderer::Renderer(sf::RenderTarget& window)
     : window(window), fontLoaded(false) {
-    // Try to load a system font (fallback to default if not found)
-    fontLoaded = font.openFromFile("/System/Library/Fonts/Helvetica.ttc");
-    if (!fontLoaded) {
-        fontLoaded = font.openFromFile("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf");
+    for (const auto* path : {"/System/Library/Fonts/Helvetica.ttc",
+                             "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                             "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
+                             "C:/Windows/Fonts/arial.ttf"}) {
+        if (std::filesystem::exists(path) && font.openFromFile(path)) {
+            fontLoaded = true;
+            break;
+        }
     }
+
 }
 
 void Renderer::render(const std::vector<std::shared_ptr<PhysicsObject>>& objects) {
@@ -61,13 +66,13 @@ void Renderer::renderVectors(const PhysicsObject& obj, bool showVelocity, bool s
     // Velocity vector (green)
     if (showVelocity && obj.velocity.magnitude() > 0.1f) {
         Vector2D end = start + obj.velocity * vectorScale;
-        drawArrow(start, end, sf::Color::Green);
+        drawArrow(start, end, sf::Color(100, 196, 255));
     }
     
     // Force vector (red)
-    if (showForce && obj.forceAccumulator.magnitude() > 0.1f) {
-        Vector2D end = start + obj.forceAccumulator * vectorScale * 0.01f;
-        drawArrow(start, end, sf::Color::Red);
+    if (showForce && obj.acceleration.magnitude() > 0.1f) {
+        Vector2D end = start + obj.acceleration * obj.mass * 0.05f;
+        drawArrow(start, end, sf::Color(255, 155, 94));
     }
 }
 
@@ -79,14 +84,14 @@ void Renderer::renderTrajectory(const std::vector<Vector2D>& trail) {
         lines[i].position = sf::Vector2f(trail[i].x, trail[i].y);
         // Fade color based on age
         std::uint8_t alpha = static_cast<std::uint8_t>(255 * (i + 1) / trail.size());
-        lines[i].color = sf::Color(255, 255, 255, alpha);
+        lines[i].color = sf::Color(83, 232, 208, 90 + alpha / 2);
     }
     window.draw(lines);
 }
 
 void Renderer::renderGrid(float spacing) {
     sf::Vector2u size = window.getSize();
-    sf::Color gridColor(50, 50, 50);
+    sf::Color gridColor(29, 45, 67);
     
     // Vertical lines
     for (float x = 0; x < size.x; x += spacing) {
